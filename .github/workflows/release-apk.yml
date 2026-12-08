@@ -1,0 +1,33 @@
+name: Publish APK release
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "apk/part-*.b64"
+      - ".github/workflows/release-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild the APK from the base64 parts
+        run: |
+          cat apk/part-*.b64 | tr -d '\n\r ' | base64 -d > ai-tools-launcher-1.0.apk
+          ls -l ai-tools-launcher-1.0.apk
+          sha256sum ai-tools-launcher-1.0.apk
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: AI tools 1.0
+          body: |
+            Launcher APK for the AI tools web app.
+            Signed Trusted Web Activity package generated with PWABuilder.
+          files: ai-tools-launcher-1.0.apk
